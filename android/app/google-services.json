@@ -1,0 +1,76 @@
+{
+  "project_info": {
+    "project_number": "576932554489",
+    "project_id": "csi-knc",
+    "storage_bucket": "csi-knc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:576932554489:android:3ce3183e6843eb3f43e428",
+        "android_client_info": {
+          "package_name": "com.csi.csi_knc"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "576932554489-ccn4macm3crmug3e6bhal2i8k6di4ffg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.csi.csi_knc",
+            "certificate_hash": "b074f3fec1816f60d9ba75fbd9715d98c3ec8f14"
+          }
+        },
+        {
+          "client_id": "576932554489-km9drq6ffkc5t9rahqnvp6rba4tboo25.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBnQw5oYQgyUTPX6SHWDuJXnSTXM2JmyEI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "576932554489-km9drq6ffkc5t9rahqnvp6rba4tboo25.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:576932554489:android:85924b81908527db43e428",
+        "android_client_info": {
+          "package_name": "com.example.churchproject"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "576932554489-km9drq6ffkc5t9rahqnvp6rba4tboo25.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBnQw5oYQgyUTPX6SHWDuJXnSTXM2JmyEI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "576932554489-km9drq6ffkc5t9rahqnvp6rba4tboo25.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
