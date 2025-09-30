@@ -257,245 +257,274 @@ class _PendingScreenState extends State<PendingScreen> {
     return count;
   }
 
-  List<Widget> _buildButtons() {
-    return [
-      SizedBox(
-        width: 145,
-        height: 44,
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF2DB4EB),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
-          ),
-          onPressed: () {
-showDialog(
-  context: context,
-  builder: (context) {
-    final size = MediaQuery.of(context).size; // 📏 screen size
-    final isMobile = size.width < 600; // ✅ check device type
+List<Widget> _buildButtons() {
+  return [
+    SizedBox(
+      width: 145,
+      height: 44,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF2DB4EB),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
+        ),
+        onPressed: () {
+          final nameController = TextEditingController();
+          final dateController = TextEditingController();
+          final amountController = TextEditingController();
+          Options? selectedOptions = Options.paid;
 
-    return AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(5),
-      ),
-      content: SizedBox(
-        width: isMobile ? size.width * 0.9 : 690,   
-        height: isMobile ? size.height * 0.6 : 440,
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 20, left: 10, right: 10),
-            child: StatefulBuilder(
-              builder: (context, setStateDialog) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    isMobile
-                        ? Column(
+          showDialog(
+            context: context,
+            builder: (context) {
+              final size = MediaQuery.of(context).size;
+              final isMobile = size.width < 600;
+
+              return AlertDialog(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                content: SizedBox(
+                  width: isMobile ? size.width * 0.9 : 690,
+                  height: isMobile ? size.height * 0.6 : 440,
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 20, left: 10, right: 10),
+                      child: StatefulBuilder(
+                        builder: (context, setStateDialog) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              SizedBox(
-                                height: 63,
-                                child: TextField(
-                                  decoration: InputDecoration(
-                                    hintText: 'பாக்கியின் பெயர்',
-                                    hintStyle: const TextStyle(color: Color(0xFFACACAC)),
-                                    enabledBorder: const OutlineInputBorder(
-                                      borderSide: BorderSide(color: Color(0xFFCACACA)),
+                              // Existing UI (2 fields row for mobile/desktop)
+                              isMobile
+                                  ? Column(
+                                      children: [
+                                        SizedBox(
+                                          height: 63,
+                                          child: TextField(
+                                            controller: nameController,
+                                            decoration: const InputDecoration(
+                                              hintText: 'பாக்கியின் பெயர்',
+                                              hintStyle: TextStyle(color: Color(0xFFACACAC)),
+                                              enabledBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(color: Color(0xFFCACACA)),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(color: Color(0xFFCACACA)),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 15),
+                                        SizedBox(
+                                          height: 63,
+                                          child: TextField(
+                                            controller: dateController,
+                                            decoration: const InputDecoration(
+                                              hintText: 'எடுத்த நாள்',
+                                              hintStyle: TextStyle(color: Color(0xFFACACAC)),
+                                              enabledBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(color: Color(0xFFCACACA)),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(color: Color(0xFFCACACA)),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : Row(
+                                      children: [
+                                        Expanded(
+                                          child: SizedBox(
+                                            height: 63,
+                                            child: TextField(
+                                              controller: nameController,
+                                              decoration: const InputDecoration(
+                                                hintText: 'பாக்கியின் பெயர்',
+                                                hintStyle: TextStyle(color: Color(0xFFACACAC)),
+                                                enabledBorder: OutlineInputBorder(
+                                                  borderSide: BorderSide(color: Color(0xFFCACACA)),
+                                                ),
+                                                focusedBorder: OutlineInputBorder(
+                                                  borderSide: BorderSide(color: Color(0xFFCACACA)),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 15),
+                                        Expanded(
+                                          child: SizedBox(
+                                            height: 63,
+                                            child: TextField(
+                                              controller: dateController,
+                                              decoration: const InputDecoration(
+                                                hintText: 'எடுத்த நாள்',
+                                                hintStyle: TextStyle(color: Color(0xFFACACAC)),
+                                                enabledBorder: OutlineInputBorder(
+                                                  borderSide: BorderSide(color: Color(0xFFCACACA)),
+                                                ),
+                                                focusedBorder: OutlineInputBorder(
+                                                  borderSide: BorderSide(color: Color(0xFFCACACA)),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    focusedBorder: const OutlineInputBorder(
-                                      borderSide: BorderSide(color: Color(0xFFCACACA)),
-                                    ),
-                                  ),
-                                ),
-                              ),
+
                               const SizedBox(height: 15),
+
+                              // Single amount field
                               SizedBox(
+                                width: 320,
                                 height: 63,
                                 child: TextField(
-                                  decoration: InputDecoration(
-                                    hintText: 'எடுத்த நாள்',
-                                    hintStyle: const TextStyle(color: Color(0xFFACACAC)),
-                                    enabledBorder: const OutlineInputBorder(
+                                  controller: amountController,
+                                  decoration: const InputDecoration(
+                                    hintText: 'எடுத்த தொகை',
+                                    hintStyle: TextStyle(color: Color(0xFFACACAC)),
+                                    enabledBorder: OutlineInputBorder(
                                       borderSide: BorderSide(color: Color(0xFFCACACA)),
                                     ),
-                                    focusedBorder: const OutlineInputBorder(
+                                    focusedBorder: OutlineInputBorder(
                                       borderSide: BorderSide(color: Color(0xFFCACACA)),
                                     ),
                                   ),
                                 ),
                               ),
-                            ],
-                          )
-                        : Row(
-                            children: [
-                              Expanded(
-                                child: SizedBox(
-                                  height: 63,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                      hintText: 'பாக்கியின் பெயர்',
-                                      hintStyle: const TextStyle(color: Color(0xFFACACAC)),
-                                      enabledBorder: const OutlineInputBorder(
-                                        borderSide: BorderSide(color: Color(0xFFCACACA)),
+
+                              const SizedBox(height: 18),
+
+                              // Radio buttons (Paid/Unpaid)
+                              RadioListTile<Options>(
+                                title: const Text("Paid"),
+                                value: Options.paid,
+                                groupValue: selectedOptions,
+                                contentPadding: EdgeInsets.zero,
+                                onChanged: (Options? option) {
+                                  setStateDialog(() {
+                                    selectedOptions = option;
+                                  });
+                                },
+                              ),
+                              RadioListTile<Options>(
+                                title: const Text("Unpaid"),
+                                value: Options.unpaid,
+                                groupValue: selectedOptions,
+                                contentPadding: EdgeInsets.zero,
+                                onChanged: (Options? option) {
+                                  setStateDialog(() {
+                                    selectedOptions = option;
+                                  });
+                                },
+                              ),
+
+                              const SizedBox(height: 30),
+
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  SizedBox(
+                                    width: 100,
+                                    height: 40,
+                                    child: OutlinedButton(
+                                      style: OutlinedButton.styleFrom(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(5),
+                                        ),
+                                        foregroundColor: const Color(0xFF2DB4EB),
+                                        side: const BorderSide(color: Color(0xFF2DB4EB)),
                                       ),
-                                      focusedBorder: const OutlineInputBorder(
-                                        borderSide: BorderSide(color: Color(0xFFCACACA)),
+                                      onPressed: () => Navigator.pop(context),
+                                      child: const Text("Cancel"),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  SizedBox(
+                                    width: 100,
+                                    height: 40,
+                                    child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(5),
+                                        ),
+                                        backgroundColor: const Color(0xFF2DB4EB),
+                                      ),
+                                      onPressed: () async {
+                                        // 🔹 Firestore backend
+                                        if (nameController.text.isNotEmpty &&
+                                            dateController.text.isNotEmpty &&
+                                            amountController.text.isNotEmpty &&
+                                            selectedOptions != null) {
+                                          await FirebaseFirestore.instance
+                                              .collection("church_members")
+                                              .doc(widget.doc) // family doc
+                                              .collection("pendings")
+                                              .add({
+                                            "pending_name": nameController.text,
+                                            "date_taken": dateController.text,
+                                            "amount": amountController.text,
+                                            "status": selectedOptions == Options.paid ? "Paid" : "Unpaid",
+                                            "created_at": FieldValue.serverTimestamp(),
+                                          });
+
+                                          Navigator.pop(context);
+                                        }
+                                      },
+                                      child: const Text(
+                                        "Submit",
+                                        style: TextStyle(color: Colors.white),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ),
-                              const SizedBox(width: 15),
-                              Expanded(
-                                child: SizedBox(
-                                  height: 63,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                      hintText: 'எடுத்த நாள்',
-                                      hintStyle: const TextStyle(color: Color(0xFFACACAC)),
-                                      enabledBorder: const OutlineInputBorder(
-                                        borderSide: BorderSide(color: Color(0xFFCACACA)),
-                                      ),
-                                      focusedBorder: const OutlineInputBorder(
-                                        borderSide: BorderSide(color: Color(0xFFCACACA)),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                                ],
                               ),
                             ],
-                          ),
-
-                    const SizedBox(height: 15),
-
-                    // ---------------- Single TextField ----------------
-                    SizedBox(
-                      width: 320,
-                      height: 63,
-                      child: TextField(
-                        decoration: InputDecoration(
-                          hintText: 'எடுத்த தொகை',
-                          hintStyle: const TextStyle(color: Color(0xFFACACAC)),
-                          enabledBorder: const OutlineInputBorder(
-                            borderSide: BorderSide(color: Color(0xFFCACACA)),
-                          ),
-                          focusedBorder: const OutlineInputBorder(
-                            borderSide: BorderSide(color: Color(0xFFCACACA)),
-                          ),
-                        ),
+                          );
+                        },
                       ),
                     ),
-                    const SizedBox(height: 18),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+        child: const Text("+ Add pending",
+            style: TextStyle(color: Colors.white, fontSize: 13)),
+      ),
+    ),
+    const SizedBox(height: 10), // 🔹 spacing for Column mode
+    SizedBox(
+      width: 145,
+      height: 44,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF2DB4EB),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
+        ),
+        onPressed: () {},
+        child: const Text("View pending",
+            style: TextStyle(color: Colors.white, fontSize: 13)),
+      ),
+    ),
+    const SizedBox(height: 10),
+    SizedBox(
+      height: 44,
+      width: 44,
+      child: IconButton(
+        onPressed: () {},
+        icon: const Icon(Icons.edit),
+      ),
+    ),
+  ];
+}
 
-                    // ---------------- Radio Buttons ----------------
-                    RadioListTile<Options>(
-                      title: const Text("Paid"),
-                      value: Options.paid,
-                      groupValue: selectedOptions,
-                      contentPadding: EdgeInsets.zero,
-                      onChanged: (Options? option) {
-                        setStateDialog(() {
-                          selectedOptions = option;
-                        });
-                      },
-                    ),
-                    RadioListTile<Options>(
-                      title: const Text("Unpaid"),
-                      value: Options.unpaid,
-                      groupValue: selectedOptions,
-                      contentPadding: EdgeInsets.zero,
-                      onChanged: (Options? option) {
-                        setStateDialog(() {
-                          selectedOptions = option;
-                        });
-                      },
-                    ),
-
-                    const SizedBox(height: 30),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        SizedBox(
-                          width: 100,
-                          height: 40,
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              foregroundColor: const Color(0xFF2DB4EB),
-                              side: const BorderSide(color: Color(0xFF2DB4EB)),
-                            ),
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text("Cancel"),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        SizedBox(
-                          width: 100,
-                          height: 40,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              backgroundColor: const Color(0xFF2DB4EB),
-                            ),
-                            onPressed: () {
-                              
-                            },
-                            child: const Text(
-                              "Submit",
-                              style: TextStyle(color: Colors.white),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  
-                  
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  },
-);
-
-          },
-          child: const Text("+ Add pending",
-              style: TextStyle(color: Colors.white, fontSize: 13)),
-        ),
-      ),
-      const SizedBox(height: 10), // 🔹 spacing for Column mode
-      SizedBox(
-        width: 145,
-        height: 44,
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF2DB4EB),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
-          ),
-          onPressed: () {},
-          child: const Text("View pending",
-              style: TextStyle(color: Colors.white, fontSize: 13)),
-        ),
-      ),
-      const SizedBox(height: 10),
-      SizedBox(
-        height: 44,
-        width: 44,
-        child: IconButton(
-          onPressed: () {},
-          icon: const Icon(Icons.edit),
-        ),
-      ),
-    ];
-  }
 
   Widget _infoBlock(String label, String value) {
     return Column(
