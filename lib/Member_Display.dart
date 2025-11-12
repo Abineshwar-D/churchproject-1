@@ -18,6 +18,7 @@ class _ChurchMemberState extends State<ChurchMember> {
   @override
   void initState() {
     super.initState();
+    
     fetchFromDb();
   }
 

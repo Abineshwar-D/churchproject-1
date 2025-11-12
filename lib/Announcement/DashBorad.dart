@@ -9,34 +9,197 @@ class Dashboard extends StatefulWidget {
 }
 
 class _DashboardState extends State<Dashboard> {
-
-
   List<String> familyno = [];
   List<String> family_headname = [];
   final firestore = FirebaseFirestore.instance;
 
+  // ✅ Firestore data
+  List<Map<String, dynamic>> prayerRequests = [];
+  List<Map<String, dynamic>> announcements = [];
+  List<String> prayerPoints = [];
+
+  void fetchPrayerPoints() async {
+    final res = await firestore.collection('PrayerPoints').get();
+    prayerPoints = res.docs.map((e) => e.data()['point'].toString()).toList();
+    setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
+    fetchPrayerPoints();
     fetchFromDb();
+    fetchPrayerRequests();
+    fetchAnnouncements();
   }
 
+  /// 🔹 Prayer Points Tile WITH + icon
+  Widget _buildPrayerPointsTile(String title, List<String> points) {
+    return Container(
+      width: 260,
+      height: 335,
+      decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(width: 1, color: Color(0xFFF3F3F3))),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(26.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
+                ),
+                InkWell(
+                  onTap: () => showAddPointDialog(context),
+                  child: const Icon(Icons.add, size: 22, color: Colors.black),
+                )
+              ],
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: points
+                    .map((p) => Padding(
+                          padding: const EdgeInsets.only(bottom: 7),
+                          child: prayerPointBox("Point $p"),
+                        ))
+                    .toList(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   void fetchFromDb() async {
-  print("Fetching data...");
-  final alldoc = await firestore.collection('church_members').get();
+    final alldoc = await firestore.collection('church_members').get();
+    if (!mounted) return;
 
-  if (!mounted) return; 
-
-  for (var doc in alldoc.docs) {
-    setState(() {
-      familyno.add(doc.id);
-      // family_headname.add(doc.data()['familyhead']);
-    });
+    for (var doc in alldoc.docs) {
+      setState(() {
+        familyno.add(doc.id);
+      });
+    }
   }
-  
- print("Data loaded: ${family_headname.length} members");
-}
+
+  // 🔹 Fetch prayer requests
+  void fetchPrayerRequests() async {
+    final res = await firestore.collection('PrayerRequests').get();
+    prayerRequests = res.docs.map((e) => {
+          "name": "${e.data()['name'] ?? ''} (${e.data()['place'] ?? ''})",
+          "message": e.data()['details'] ?? 'none',
+        }).toList();
+    setState(() {});
+  }
+
+  /// 🔹 Announcement Tile with scrollable description and image
+  Widget _buildAnnouncementBox(Map<String, dynamic> data) {
+    return Container(
+      width: 251,
+      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(width: 1, color: const Color(0xFFCFCFCF)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  data['name'] ?? 'No title',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                      color: Colors.black),
+                ),
+              ),
+              Text(
+                data['date'] ?? '',
+                style: const TextStyle(
+                    fontWeight: FontWeight.w400,
+                    fontSize: 12,
+                    color: Colors.black54),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 80),
+            child: SingleChildScrollView(
+              child: Text(
+                data['Description'] ?? '',
+                style: const TextStyle(
+                    fontWeight: FontWeight.w400,
+                    fontSize: 13,
+                    color: Colors.black87),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          if (data['file_url'] != null && data['file_url'].isNotEmpty)
+            Image.network(
+              data['file_url'],
+              width: double.infinity,
+              height: 80,
+              fit: BoxFit.cover,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// 🔹 Announcement wrapper
+  Widget _buildAnnouncemetTile2(String title, List<Map<String, dynamic>> items) {
+    return Container(
+      width: 260,
+      height: 335,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(width: 1, color: Color(0xFFF3F3F3)),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(26.0),
+            child: Text(
+              title,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Column(
+                children: items.map((e) => _buildAnnouncementBox(e)).toList(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 🔹 Fetch announcements
+  void fetchAnnouncements() async {
+    final res = await firestore.collection('Announcements').get();
+    announcements = res.docs.map((e) => {
+          "name": e.data()['Announcement_name'] ?? '',
+          "date": e.data()['Date'] ?? '',
+        }).toList();
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +219,6 @@ class _DashboardState extends State<Dashboard> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final isMobile = constraints.maxWidth < 600;
-            final isTablet = constraints.maxWidth >= 600 && constraints.maxWidth < 1100;
 
             return SingleChildScrollView(
               padding: EdgeInsets.symmetric(
@@ -76,15 +238,20 @@ class _DashboardState extends State<Dashboard> {
                         width: 260,
                         child: Column(
                           children: [
-                           _buildTile("Total Church\n    Families", familyno.length.toString()),
+                            _buildTile("Total Church\n    Families",
+                                familyno.length.toString()),
                             const SizedBox(height: 20),
-                            _buildNameTile("Rev. Jebaraj Gnanaswamy", "Pastorate Chairman"),
+                            _buildNameTile(
+                                "Rev. Jebaraj Gnanaswamy", "Pastorate Chairman"),
                             const SizedBox(height: 20),
-                            _buildAnnouncemetTile("Announcements", [
-                              {"name": "Theru Jebakootam", "date": "01/08/2025"},
-                              {"name": "Announcement name", "date": "Date"},
-                              {"name": "Announcement name", "date": "Date"},
-                            ]),
+                            _buildAnnouncemetTile2(
+                              "Announcements",
+                              announcements.isEmpty
+                                  ? [
+                                      {"name": "No Announcements", "date": ""}
+                                    ]
+                                  : announcements,
+                            ),
                           ],
                         ),
                       ),
@@ -96,18 +263,22 @@ class _DashboardState extends State<Dashboard> {
                           children: [
                             _buildTile("No. of Official\nMembers", "0"),
                             const SizedBox(height: 20),
-                            _buildNameTile("Benny Joseph", "Pastorate Cathethis"),
+                            _buildNameTile(
+                                "Benny Joseph", "Pastorate Cathethis"),
                             const SizedBox(height: 20),
-                            _buildAnnouncemetTile("Prayer Request", [
-                              {"name": "Prayer for my life\nMr. Johnson", "date": ""},
-                              {"name": "Request goes here\nName of the person", "date": ""},
-                              {"name": "Request goes here\nName of the person", "date": ""},
-                            ]),
+                            _buildAnnouncemetTile(
+                              "Prayer Request",
+                              prayerRequests.isEmpty
+                                  ? [
+                                      {"name": "No Prayer Requests", "date": ""}
+                                    ]
+                                  : prayerRequests,
+                            ),
                           ],
                         ),
                       ),
 
-                      // Column 3
+                      // Column 3 ✅ DYNAMIC POINTS HERE
                       SizedBox(
                         width: 260,
                         child: Column(
@@ -116,40 +287,42 @@ class _DashboardState extends State<Dashboard> {
                             const SizedBox(height: 20),
                             _buildNameTile("Robinson", "Church Staff"),
                             const SizedBox(height: 20),
-                            _buildPrayerPointsTile("Prayer Points", [
-                              "Prayer for Indian Youth",
-                              "Point 2",
-                              "Point 3",
-                              "Point 4",
-                              "Point 5",
-                            ]),
+                            _buildPrayerPointsTile(
+                              "Prayer Points",
+                              prayerPoints,
+                            ),
                           ],
                         ),
                       ),
 
-                      // Right side container
+                      // Right side container (offerings)
                       Container(
                         width: 270,
                         height: 602,
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          border: Border.all(width: 1, color: const Color(0xFFF3F3F3)),
+                          border: Border.all(
+                              width: 1, color: const Color(0xFFF3F3F3)),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 20),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 20),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text("Recent Offerings",
-                                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18)),
-                            const SizedBox(height: 37),
-                            _buildRecentOfferings(
-                                'Church construction', 'Mr. Richard James', '01/08/2025', '10.00 AM'),
-                            const SizedBox(height: 18),
-                            _buildRecentOfferings(
-                                'Name of Offering', 'Name of the Person', 'Date', 'Time'),
-                            const SizedBox(height: 18),
-                            _buildRecentOfferings(
-                                'Name of Offering', 'Name of the Person', 'Date', 'Time'),
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 18)),
+                            Expanded(
+                              child: Center(
+                                child: Text(
+                                  "No Offerings",
+                                  style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500),
+                                ),
+                              ),
+                            )
                           ],
                         ),
                       ),
@@ -164,396 +337,251 @@ class _DashboardState extends State<Dashboard> {
     );
   }
 
-
-}
-
-  /// 🔹 Web Layout (Wrapped with horizontal scroll to avoid overflow)
-  Widget _buildWebLayout() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Column 1
-          Column(
-            children: [
-              _buildTile("Total Church\nFamilies", "250"),
-              const SizedBox(height: 46),
-              _buildNameTile("Rev. Jebaraj Gnanaswamy", "Pastorate Chairman"),
-              const SizedBox(height: 23),
-              _buildAnnouncemetTile(
-                "Announcements",
-                [
-                  {"name": "Theru Jebakootam", "date": "01/08/2025"},
-                  {"name": "Announcement name", "date": "Date"},
-                  {"name": "Announcement name", "date": "Date"},
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(width: 25),
-
-          // Column 2
-          Column(
-            children: [
-              _buildTile("No. of Official\nMembers", "0"),
-              const SizedBox(height: 46),
-              _buildNameTile("Benny Joseph", "Pastorate Cathethis"),
-              const SizedBox(height: 23),
-              _buildAnnouncemetTile(
-                "Prayer Request",
-                [
-                  {"name": "Prayer for my life\nMr. Johnson", "date": ""},
-                  {"name": "Request goes here\nName of the person", "date": ""},
-                  {"name": "Request goes here\nName of the person", "date": ""},
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(width: 25),
-
-          // Column 3
-          Column(
-            children: [
-              _buildTile("No. of Pastorate\nChurches", "10"),
-              const SizedBox(height: 46),
-              _buildNameTile("Robinson", "Church Staff"),
-              const SizedBox(height: 23),
-              _buildPrayerPointsTile(
-                "Prayer Points",
-                [
-                  "Prayer for Indian Youth",
-                  "Point 2",
-                  "Point 3",
-                  "Point 4",
-                  "Point 5",
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(width: 27),
-
-          // Right side container
-          Container(
-            width: 270,
-            height: 602,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(width: 1, color: const Color(0xFFF3F3F3)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    "Recent Offerings",
-                    style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18),
-                  ),
-                  const SizedBox(height: 37),
-                  _buildRecentOfferings(
-                      'Church construction', 'Mr. Richard James',
-                      '01/08/2025', '10.00 AM'),
-                  const SizedBox(height: 18),
-                  _buildRecentOfferings(
-                      'Name of Offering', 'Name of the Person', 'Date', 'Time'),
-                  const SizedBox(height: 18),
-                  _buildRecentOfferings(
-                      'Name of Offering', 'Name of the Person', 'Date', 'Time'),
-                ],
-              ),
-            ),
-          )
-        ],
-      ),
-    );
-  }
-
-  /// 🔹 Mobile Layout (stacked vertically)
-  Widget _buildMobileLayout() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        // Column 1
-        _buildTile("Total Church\nFamilies", "250"),
-        const SizedBox(height: 20),
-        _buildNameTile("Rev. Jebaraj Gnanaswamy", "Pastorate Chairman"),
-        const SizedBox(height: 20),
-        _buildAnnouncemetTile(
-          "Announcements",
-          [
-            {"name": "Theru Jebakootam", "date": "01/08/2025"},
-            {"name": "Announcement name", "date": "Date"},
-            {"name": "Announcement name", "date": "Date"},
-          ],
-        ),
-        const SizedBox(height: 30),
-
-        // Column 2
-        _buildTile("No. of Official\nMembers", "10"),
-        const SizedBox(height: 20),
-        _buildNameTile("Benny Joseph", "Pastorate Cathethis"),
-        const SizedBox(height: 20),
-        _buildAnnouncemetTile(
-          "Prayer Request",
-          [
-            {"name": "Prayer for my life\nMr. Johnson", "date": ""},
-            {"name": "Request goes here\nName of the person", "date": ""},
-            {"name": "Request goes here\nName of the person", "date": ""},
-          ],
-        ),
-        const SizedBox(height: 30),
-
-        // Column 3
-        _buildTile("No. of Pastorate\nChurches", "10"),
-        const SizedBox(height: 20),
-        _buildNameTile("Robinson", "Church Staff"),
-        const SizedBox(height: 20),
-        _buildPrayerPointsTile(
-          "Prayer Points",
-          [
-            "Prayer for Indian Youth",
-            "Point 2",
-            "Point 3",
-            "Point 4",
-            "Point 5",
-          ],
-        ),
-        const SizedBox(height: 30),
-
-        // Right side container
-        Container(
-          width: 270,
-          height: 602,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(width: 1, color: const Color(0xFFF3F3F3)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  "Recent Offerings",
-                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18),
-                ),
-                const SizedBox(height: 37),
-                _buildRecentOfferings('Church construction', 'Mr. Richard James',
-                    '01/08/2025', '10.00 AM'),
-                const SizedBox(height: 18),
-                _buildRecentOfferings(
-                    'Name of Offering', 'Name of the Person', 'Date', 'Time'),
-                const SizedBox(height: 18),
-                _buildRecentOfferings(
-                    'Name of Offering', 'Name of the Person', 'Date', 'Time'),
-              ],
-            ),
-          ),
-        )
-      ],
-    );
-  }
-
-  /// 🔹 Recent Offerings Box
-  Container _buildRecentOfferings(
-      String Name, String Person, date, String Time) {
+  /// 🔹 Small Box (announcement / prayer request)
+  Widget smallBox(String name, String message) {
     return Container(
-      width: 256,
-      height: 92,
+      width: 251,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(5),
         border: Border.all(width: 1, color: const Color(0xFFCFCFCF)),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 7),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            name,
+            style: const TextStyle(
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            message,
+            style: const TextStyle(
+              fontWeight: FontWeight.w400,
+              fontSize: 13,
+              color: Colors.black87,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void showAddPointDialog(BuildContext context) {
+    final TextEditingController pointController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+          content: SizedBox(
+            width: 350,
+            height: 160,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(Name,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w500, fontSize: 14)),
-                Text(Time,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w500, fontSize: 12))
+                const Text(
+                  "Enter Point Number",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 50,
+                  child: TextField(
+                    controller: pointController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      hintText: "Enter the Point",
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Color(0xFFCACACA)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Color(0xFFCACACA)),
+                      ),
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    SizedBox(
+                      width: 100,
+                      height: 40,
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          foregroundColor: const Color(0xFF2DB4EB),
+                          side: const BorderSide(color: Color(0xFF2DB4EB)),
+                        ),
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text("Cancel"),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    SizedBox(
+                      width: 100,
+                      height: 40,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          backgroundColor: const Color(0xFF2DB4EB),
+                        ),
+                        onPressed: () async {
+                          if (pointController.text.isNotEmpty) {
+                            await FirebaseFirestore.instance
+                                .collection("PrayerPoints")
+                                .add({"point": pointController.text});
+
+                            Navigator.pop(context);
+                            fetchPrayerPoints(); // refresh list
+                          }
+                        },
+                        child: const Text(
+                          "Submit",
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                )
               ],
             ),
-            const SizedBox(height: 11),
-            Text(Person,
+          ),
+        );
+      },
+    );
+  }
+
+  /// 🔹 Generic announcements/prayer tile
+  Widget _buildAnnouncemetTile(
+      String title, List<Map<String, dynamic>> items) {
+    return Container(
+      width: 260,
+      height: 335,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(width: 1, color: Color(0xFFF3F3F3)),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(26.0),
+            child: Text(
+              title,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: items
+                    .map((e) => Padding(
+                          padding: const EdgeInsets.only(bottom: 7),
+                          child: smallBox(e["name"]!, e["message"] ?? ""),
+                        ))
+                    .toList(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 🔹 Stat tile
+  Widget _buildTile(String title, String val) {
+    return Container(
+      width: 260,
+      height: 90,
+      decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(width: 1, color: Color(0xFFF3F3F3))),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(title,
+                style:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w400)),
+            const Spacer(),
+            Container(width: 1, height: 31, color: Color(0xFFC4C4C4)),
+            const Spacer(),
+            const SizedBox(width: 12),
+            Text(val,
                 style: const TextStyle(
-                    fontWeight: FontWeight.w500, fontSize: 14)),
-            const SizedBox(height: 11),
-            Text(date,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w500, fontSize: 14))
+                    fontSize: 20, fontWeight: FontWeight.bold)),
           ],
         ),
       ),
     );
   }
 
-
-/// 🔹 Small Box (default announcements/offers)
-Widget smallBox(String name, String date) {
-  return Container(
-    width: 251,
-    height: 66,
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(5),
-      border: Border.all(width: 1, color: const Color(0xFFCFCFCF)),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 17),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(name),
-          if (date.isNotEmpty) Text(date),
-        ],
-      ),
-    ),
-  );
-}
-
-/// 🔹 Small Prayer Point Box (246 × 42)
-Widget prayerPointBox(String text) {
-  return Container(
-    width: 246,
-    height: 42,
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(5),
-      border: Border.all(width: 1, color: Color(0xFFCFCFCF)),
-    ),
-    alignment: Alignment.centerLeft,
-    padding: const EdgeInsets.symmetric(horizontal: 12),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w500,
-        color: Colors.black,
-      ),
-    ),
-  );
-}
-
-/// 🔹 Announcement/Prayer/Offerings Tile
-Widget _buildAnnouncemetTile(String title, List<Map<String, String>> items) {
-  return Container(
-    width: 260,
-    height: 335,
-    decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(width: 1, color: Color(0xFFF3F3F3))),
-    child: Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(26.0),
-          child: Text(
-            title,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
-          ),
+  /// 🔹 Name tile
+  Widget _buildNameTile(String title, String? val) {
+    return Container(
+      width: 260,
+      height: 107,
+      decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(width: 1, color: Color(0xFFF3F3F3))),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 15),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(title,
+                style: const TextStyle(
+                    fontSize: 17, fontWeight: FontWeight.w400)),
+            Text(val ?? '',
+                style: const TextStyle(
+                    fontSize: 15, fontWeight: FontWeight.w400)),
+          ],
         ),
-        ...items.map((e) => Padding(
-              padding: const EdgeInsets.only(bottom: 7),
-              child: smallBox(e["name"]!, e["date"] ?? ""),
-            )),
-      ],
-    ),
-  );
-}
+      ),
+    );
+  }
 
-/// 🔹 Prayer Points Tile
-Widget _buildPrayerPointsTile(String title, List<String> points) {
-  return Container(
-    width: 260,
-    height: 335,
-    decoration: BoxDecoration(
+  /// 🔹 Prayer point small box
+  Widget prayerPointBox(String text) {
+    return Container(
+      width: 246,
+      height: 42,
+      decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(5),
-        border: Border.all(width: 1, color: Color(0xFFF3F3F3))),
-    child: Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(26.0),
-          child: Text(
-            title,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
-          ),
+        border: Border.all(width: 1, color: Color(0xFFCFCFCF)),
+      ),
+      alignment: Alignment.centerLeft,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: Colors.black,
         ),
-        ...points.map((p) => Padding(
-              padding: const EdgeInsets.only(bottom: 7),
-              child: prayerPointBox(p),
-            )),
-      ],
-    ),
-  );
-}
-
-/// 🔹 Stat Tile
-Widget _buildTile(String title, String val) {
-  return Container(
-    width: 260,
-    height: 90,
-    decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(width: 1, color: Color(0xFFF3F3F3))),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(title,
-              style:
-                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w400)),
-          const Spacer(),
-          Container(width: 1, height: 31, color: Color(0xFFC4C4C4)),
-          const Spacer(),
-          const SizedBox(width: 12),
-          Text(val,
-              style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        ],
       ),
-    ),
-  );
-}
-
-/// 🔹 Name Tile
-Widget _buildNameTile(String title, String? val) {
-  return Container(
-    width: 260,
-    height: 107,
-    decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(width: 1, color: Color(0xFFF3F3F3))),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(title,
-              style:
-                  const TextStyle(fontSize: 17, fontWeight: FontWeight.w400)),
-          Text(val ?? '',
-              style:
-                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w400)),
-        ],
-      ),
-    ),
-  );
+    );
+  }
 }
 
 

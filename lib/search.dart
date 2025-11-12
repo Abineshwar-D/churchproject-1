@@ -6,37 +6,34 @@ import 'package:churchproject/Member_Display.dart';
 import 'package:churchproject/Pendings/PendingPage.dart';
 import 'package:churchproject/RealPending/PendingRealScreen.dart';
 import 'package:churchproject/Update-Feilds/Update_feild.dart';
+import 'package:churchproject/officical-member/official-members.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/route_manager.dart';
 
-
-  final GlobalKey<_SearchState> searchKey = GlobalKey<_SearchState>();
+final GlobalKey<_SearchState> searchKey = GlobalKey<_SearchState>();
 
 class Search extends StatefulWidget {
- Search({Key? key}) : super(key: searchKey);
-
+  Search({Key? key}) : super(key: searchKey);
 
   @override
   State<Search> createState() => _SearchState();
 }
 
 class _SearchState extends State<Search> {
-  
-  bool isShowOpen=true;
-
+  bool isShowOpen = true;
+   bool isShowOpen2 = true;
   final TextEditingController searchDobController = TextEditingController();
-  bool showAnnouncement=true;
-  bool showPendings=false;
+  bool showAnnouncement = true;
+  bool showPendings = false;
   Widget page = Dashboard();
   int selectedIndex = 1;
 
   Widget menuItem(String title, int val, {required VoidCallback onTap}) {
-    
-    final width=MediaQuery.of(context).size.width;
-    final height=MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -46,11 +43,13 @@ class _SearchState extends State<Search> {
           height: 45,
           child: Container(
             width: 240,
-            
             decoration: BoxDecoration(
-              border: Border(right:BorderSide(
-                width: val == selectedIndex?2:1,
-                color: val == selectedIndex?Colors.blue:Colors.transparent)),
+              border: Border(
+                  right: BorderSide(
+                      width: val == selectedIndex ? 2 : 1,
+                      color: val == selectedIndex
+                          ? Colors.blue
+                          : Colors.transparent)),
               color: val == selectedIndex
                   ? Colors.blue.withOpacity(0.1)
                   : Colors.transparent,
@@ -59,7 +58,8 @@ class _SearchState extends State<Search> {
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
               child: Text(
                 title,
-                style: const TextStyle(fontSize: 16,fontWeight: FontWeight.w600),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -68,614 +68,447 @@ class _SearchState extends State<Search> {
     );
   }
 
-
-  void updateState()
-  {
+  void updateState() {
     setState(() {
-      isShowOpen=!isShowOpen;
-      page=isShowOpen?ChurchMember():Members();
-      
+      isShowOpen = !isShowOpen;
+      page = isShowOpen ? ChurchMember() : Members();
       debugPrint("isShowOpen is now: $isShowOpen");
     });
   }
 
-  void updaetAnnouncement()
-  {
-      print("calledeq3");
+  void updaetAnnouncement() {
+    print("calledeq3");
     setState(() {
-        showAnnouncement=!showAnnouncement;
-        page=showAnnouncement?Annonucementlist():AnnonucementPage();
-        
+      showAnnouncement = !showAnnouncement;
+      page = showAnnouncement ? Annonucementlist() : AnnonucementPage();
       debugPrint("isShowOpen is now: $isShowOpen");
-
-
     });
   }
 
   void updatePage(Widget pages, int index) {
     setState(() {
-      
       selectedIndex = index;
       page = pages;
     });
   }
 
-
-  void updateToPendingState(String i)
-  {
-      setState(() {
-        showPendings=!showPendings;
-        page=showPendings?PendingScreen(doc: i,):ChurchMember();
-      });
-  }
-  void updateShowedit(String i)
+  void updatefromSerachtoPendingScreen(String i)
   {
     setState(() {
-       isShowOpen=!isShowOpen;
-      page=isShowOpen?ChurchMember():UpdateFeild(i: i);
+      page =PendingScreen(doc: i);
     });
   }
-  
-// Future<void> searchByDob() async {
-//   final enteredDob = searchDobController.text.trim();
-//   if (enteredDob.isEmpty) return;
 
-//   final firestore = FirebaseFirestore.instance;
+  void updateToPendingState(String i) {
+    setState(() {
+      showPendings = !showPendings;
+      page = showPendings ? PendingScreen(doc: i) : ChurchMember();
+    });
+  }
 
-//   try {
-//     // 🔎 Query all documents in "Details" subcollections
-//     final query = await firestore.collectionGroup("Details").get();
+  void updateShowedit(String i) {
+    setState(() {
+      isShowOpen2= !isShowOpen2;
+      page = isShowOpen2 ? ChurchMember() :UpdateFeild(i:i,);
+    });
+  }
 
-//     // Filter locally by DOB
-//     final results = query.docs
-//         .where((doc) => doc.data()["DOB"] == enteredDob)
-//         .toList(); // keep QueryDocumentSnapshot (not just data)
+  TextEditingController searchNameController = TextEditingController();
 
-//     if (results.isEmpty) {
-//       // No matches
-//       showDialog(
-//         context: context,
-//         builder: (ctx) => AlertDialog(
-//           title: Text("No Results"),
-//           content: Text("No members found with DOB $enteredDob"),
-//           actions: [
-//             TextButton(onPressed: () => Navigator.pop(ctx), child: Text("OK"))
-//           ],
-//         ),
-//       );
-//     } else {
-//       showDialog(
-//         context: context,
-//         builder: (ctx) => AlertDialog(
-//           title: Text("Members with DOB $enteredDob"),
-//           content: SizedBox(
-//             width: 300,
-//             child: ListView.builder(
-//               shrinkWrap: true,
-//               itemCount: results.length,
-//               itemBuilder: (context, index) {
-//                 final doc = results[index];
-//                 final member = doc.data();
-//                 final name = member["family_head_name"] ??
-//                     member["spouse_name"] ??
-//                     member["Name"] ??
-//                     "Unknown";
-//                 final dob = member["DOB"] ?? "-";
-
-//                 return ListTile(
-//                   title: Text(name),
-//                   subtitle: Text("DOB: $dob"),
-//                   trailing: IconButton(
-//                     icon: Icon(Icons.edit, color: Colors.blue),
-//                     onPressed: () async {
-//                       Navigator.pop(ctx); // close dialog before editing
-//                       await _editDobDialog(doc.reference, dob);
-//                     },
-//                   ),
-//                 );
-//               },
-//             ),
-//           ),
-//           actions: [
-//             TextButton(onPressed: () => Navigator.pop(ctx), child: Text("Close"))
-//           ],
-//         ),
-//       );
-//     }
-//   } catch (e) {
-//     print("Error searching by DOB: $e");
-//   }
-// }
-
-// /// 📝 Function to edit DOB
-// Future<void> _editDobDialog(
-//     DocumentReference docRef, String currentDob) async {
-//   final controller = TextEditingController(text: currentDob);
-
-//   await showDialog(
-//     context: context,
-//     builder: (ctx) => AlertDialog(
-//       title: Text("Edit DOB"),
-//       content: TextField(
-//         controller: controller,
-//         decoration: InputDecoration(
-//           labelText: "Enter new DOB",
-//           hintText: "dd/mm/yyyy",
-//         ),
-//       ),
-//       actions: [
-//         TextButton(onPressed: () => Navigator.pop(ctx), child: Text("Cancel")),
-//         ElevatedButton(
-//           onPressed: () async {
-//             final newDob = controller.text.trim();
-//             if (newDob.isNotEmpty) {
-//               await docRef.update({"DOB": newDob});
-//             }
-//             Navigator.pop(ctx);
-//           },
-//           child: Text("Save"),
-//         ),
-//       ],
-//     ),
-//   );
-// }
-
-TextEditingController searchNameController = TextEditingController();
-
-Future<void> searchByName() async {
-  final enteredName = searchNameController.text.trim();
-  if (enteredName.isEmpty) return;
-
-  final firestore = FirebaseFirestore.instance;
-
-  try {
-    final query = await firestore.collection("church_members").get();
-
-    List<Map<String, dynamic>> matches = [];
-
-    for (var doc in query.docs) {
-      Map<String, dynamic> data = doc.data();
-
-      // loop all fields dynamically
-      for (var entry in data.entries) {
-        if (entry.value.toString().toLowerCase() == enteredName.toLowerCase()) {
-          matches.add({
-            "familyId": doc.id,
-            "field": entry.key,
-            "value": entry.value,
-          });
+  Future<void> searchByName() async {
+    final enteredName = searchNameController.text.trim();
+    if (enteredName.isEmpty) return;
+    final firestore = FirebaseFirestore.instance;
+    try {
+      final query = await firestore.collection("church_members").get();
+      List<Map<String, dynamic>> matches = [];
+      for (var doc in query.docs) {
+        Map<String, dynamic> data = doc.data();
+        for (var entry in data.entries) {
+          if (entry.value.toString().toLowerCase() ==
+              enteredName.toLowerCase()) {
+            matches.add({
+              "familyId": doc.id,
+              "field": entry.key,
+              "value": entry.value,
+            });
+          }
         }
       }
-    }
 
-  if (matches.isEmpty) {
-  showDialog(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text("No Results"),
-      content: Text("No members found with name $enteredName"),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text("OK"))
-      ],
-    ),
-  );
-} else {
-  showDialog(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text("Member Detail:"),
-      content: SizedBox(
-        width: 600,
-        height: 500,
-        child: ListView.builder(
-          shrinkWrap: true,
-          itemCount: matches.length,
-          itemBuilder: (context, index) {
-            final match = matches[index];
-            return ListTile(
-              title: Text(match["value"]),
-              subtitle: Text(
-                "Family: ${match["familyId"]}, Field: ${match["field"]}",
-              ),
-              trailing: IconButton(
-                icon: Icon(Icons.edit, color: Colors.blue),
-                onPressed: () async {
-                  Navigator.pop(ctx); // close dialog before edit
-                  await _editMemberFieldDialog(
-                    match["familyId"],
-                    match["field"],
-                    match["value"],
+      if (matches.isEmpty) {
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text("No Results"),
+            content: Text("No members found with name $enteredName"),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx), child: Text("OK"))
+            ],
+          ),
+        );
+      } else {
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text("Member Detail:"),
+            content: SizedBox(
+              width: 600,
+              height: 500,
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: matches.length,
+                itemBuilder: (context, index) {
+                  final match = matches[index];
+                  return ListTile(
+                    title: Text(match["value"]),
+                    subtitle: Text(
+                      "Family: ${match["familyId"]}, Field: ${match["field"]}",
+                    ),
+                    trailing: IconButton(
+                      icon: Icon(Icons.edit, color: Colors.blue),
+                      onPressed: () async {
+                        Navigator.pop(ctx);
+                        await _editMemberFieldDialog(match["familyId"],
+                            match["field"], match["value"]);
+                      },
+                    ),
                   );
                 },
               ),
-            );
-          },
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text("Close"))
-      ],
-    ),
-  );
-}
-
-  } catch (e) {
-    print("Error searching by name: $e");
-  }
-}
-Future<void> _editMemberFieldDialog(
-    String familyId, String field, String currentValue) async {
-  final controller = TextEditingController(text: currentValue);
-  final firestore = FirebaseFirestore.instance;
-
-  await showDialog(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text("Edit $field"),
-      content: TextField(
-        controller: controller,
-        decoration: InputDecoration(
-          labelText: "Enter new value",
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text("Cancel")),
-        ElevatedButton(
-          onPressed: () async {
-            final newValue = controller.text.trim();
-            if (newValue.isNotEmpty) {
-              await firestore
-                  .collection("church_members")
-                  .doc(familyId)
-                  .update({field: newValue});
-            }
-            Navigator.pop(ctx);
-          },
-          child: Text("Save"),
-        ),
-      ],
-    ),
-  );
-}
-
-
-// Add this inside your State class
-List<Map<String, dynamic>> searchResult = [];
-
-Future<void> liveSearchByName(String input) async {
-  final enteredName = input.trim();
-  if (enteredName.isEmpty) {
-    setState(() {
-      searchResult.clear();
-    });
-    return;
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx), child: Text("Close"))
+            ],
+          ),
+        );
+      }
+    } catch (e) {
+      print("Error searching by name: $e");
+    }
   }
 
-  final firestore = FirebaseFirestore.instance;
+  Future<void> _editMemberFieldDialog(
+      String familyId, String field, String currentValue) async {
+    final controller = TextEditingController(text: currentValue);
+    final firestore = FirebaseFirestore.instance;
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text("Edit $field"),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(
+            labelText: "Enter new value",
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text("Cancel")),
+          ElevatedButton(
+            onPressed: () async {
+              final newValue = controller.text.trim();
+              if (newValue.isNotEmpty) {
+                await firestore
+                    .collection("church_members")
+                    .doc(familyId)
+                    .update({field: newValue});
+              }
+              Navigator.pop(ctx);
+            },
+            child: Text("Save"),
+          ),
+        ],
+      ),
+    );
+  }
 
-  try {
-    final query = await firestore.collection("church_members").get();
+  List<Map<String, dynamic>> searchResult = [];
 
-    List<Map<String, dynamic>> matches = [];
-
-    for (var doc in query.docs) {
-      Map<String, dynamic> data = doc.data();
-
-      for (var entry in data.entries) {
-        if (entry.value
-            .toString()
-            .toLowerCase()
-            .contains(enteredName.toLowerCase())) {
-          matches.add({
-            "familyId": doc.id,
-            "field": entry.key,
-            "value": entry.value,
-          });
+  Future<void> liveSearchByName(String input) async {
+    final enteredName = input.trim();
+    if (enteredName.isEmpty) {
+      setState(() {
+        searchResult.clear();
+      });
+      return;
+    }
+    final firestore = FirebaseFirestore.instance;
+    try {
+      final query = await firestore.collection("church_members").get();
+      List<Map<String, dynamic>> matches = [];
+      for (var doc in query.docs) {
+        Map<String, dynamic> data = doc.data();
+        for (var entry in data.entries) {
+          if (entry.value
+              .toString()
+              .toLowerCase()
+              .contains(enteredName.toLowerCase())) {
+            matches.add({
+              "familyId": doc.id,
+              "field": entry.key,
+              "value": entry.value,
+            });
+          }
         }
       }
+      setState(() {
+        searchResult = matches;
+      });
+    } catch (e) {
+      print("Error live searching: $e");
+    }
+  }
+
+  Future<void> liveSearchByFamilyNumber(String input) async {
+    final enteredFamilyNum = input.trim();
+    if (enteredFamilyNum.isEmpty) {
+      setState(() {
+        searchResult.clear();
+      });
+      return;
     }
 
-    setState(() {
-      searchResult = matches;
-    });
-  } catch (e) {
-    print("Error live searching: $e");
+    final firestore = FirebaseFirestore.instance;
+    try {
+      final querySnapshot = await firestore.collection("church_members").get();
+
+      List<Map<String, dynamic>> matches = [];
+
+      for (var doc in querySnapshot.docs) {
+        if (doc.id.toLowerCase().contains(enteredFamilyNum.toLowerCase())) {
+          matches.add({
+            "familyId": doc.id,
+            "display": "Family Number: ${doc.id}",
+          });
+        } else {
+          Map<String, dynamic> data = doc.data();
+          if (data["family_head_name"] != null &&
+              data["family_head_name"]
+                  .toString()
+                  .toLowerCase()
+                  .contains(enteredFamilyNum.toLowerCase())) {
+            matches.add({
+              "familyId": doc.id,
+              "display":
+                  "${data["family_head_name"]} (Family No: ${doc.id})",
+            });
+          }
+        }
+      }
+
+      setState(() {
+        searchResult = matches;
+      });
+    } catch (e) {
+      print("Error in liveSearchByFamilyNumber: $e");
+    }
   }
-}
 
-
-
-@override
-Widget build(BuildContext context) {
-  bool isMobile = MediaQuery.of(context).size.width < 800;
-
-  return Scaffold(
-    
-    drawer: isMobile
-        ? Drawer(
-            child: ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                menuItem("Dashboard", 1, onTap: () {
-                  Navigator.pop(context);
-                  updatePage(Dashboard(), 1);
-                }),
-                menuItem("Church Members", 2, onTap: () {
-                  setState(() {
-                    updatePage(isShowOpen ? ChurchMember() : Members(), 2);
-                  });
-                  Navigator.pop(context);
-                }),
-                menuItem("Official members", 3, onTap: () {
-                  updatePage(OnWaiting(), 3);
-                  Navigator.pop(context);
-                }),
-                menuItem("Announcements", 4, onTap: () {
-                  updatePage(Annonucementlist(), 4);
-                  Navigator.pop(context);
-                }),
-                menuItem("Offerings", 5, onTap: () {
-                  updatePage(OnWaiting(), 5);
-                  Navigator.pop(context);
-                }),
-                menuItem("Pendings", 6, onTap: () {
-                  updatePage(PendingTablePage(), 6);
-                  Navigator.pop(context);
-                }),
-                menuItem("Pastorare churches", 7, onTap: () {
-                  updatePage(OnWaiting(), 7);
-                  Navigator.pop(context);
-                }),
-              ],
-            ),
-          )
-        : null,
-    appBar: isMobile
-        ? AppBar(
-            backgroundColor: Colors.white,
-            iconTheme: const IconThemeData(color: Colors.black),
-            elevation: 0,
-            title: const Text("CSI Church Dashboard",
-                style: TextStyle(color: Colors.black)),
-          )
-        : null,
-        backgroundColor: Colors.white,
-    body: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        /// --- Sidebar (desktop only) ---
-        if (!isMobile)
-          SizedBox(
-            width: 240,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 20, top: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+  @override
+  Widget build(BuildContext context) {
+    bool isMobile = MediaQuery.of(context).size.width < 800;
+    return Scaffold(
+      drawer: isMobile
+          ? Drawer(
+              child: ListView(
+                padding: const EdgeInsets.all(20),
                 children: [
-                  RichText(
-                    text: const TextSpan(
-                      style: TextStyle(fontSize: 20, color: Colors.black),
-                      children: [
-                        TextSpan(
-                            text: 'C',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        TextSpan(text: 'SI\n'),
-                        TextSpan(
-                            text: 'K',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        TextSpan(text: 'onganthanparai\n'),
-                        TextSpan(
-                            text: 'N',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        TextSpan(text: 'orth\n'),
-                        TextSpan(
-                            text: 'C',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        TextSpan(text: 'huch\n'),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 40),
                   menuItem("Dashboard", 1, onTap: () {
+                    Navigator.pop(context);
                     updatePage(Dashboard(), 1);
                   }),
                   menuItem("Church Members", 2, onTap: () {
                     setState(() {
                       updatePage(isShowOpen ? ChurchMember() : Members(), 2);
                     });
+                    Navigator.pop(context);
                   }),
                   menuItem("Official members", 3, onTap: () {
-                    updatePage(OnWaiting(), 3);
+                    updatePage(OfficialMembersPage(), 3);
+                    Navigator.pop(context);
                   }),
                   menuItem("Announcements", 4, onTap: () {
                     updatePage(Annonucementlist(), 4);
+                    Navigator.pop(context);
                   }),
                   menuItem("Offerings", 5, onTap: () {
                     updatePage(OnWaiting(), 5);
+                    Navigator.pop(context);
                   }),
                   menuItem("Pendings", 6, onTap: () {
-                       updatePage(PendingTablePage(), 6);
-                  
+                    updatePage(PendingTablePage(), 6);
+                    Navigator.pop(context);
                   }),
                   menuItem("Pastorare churches", 7, onTap: () {
                     updatePage(OnWaiting(), 7);
+                    Navigator.pop(context);
                   }),
                 ],
               ),
-            ),
-          ),
-
-        /// --- Main content area ---
-        Expanded(
-          child: Column(
-            children: [
-              /// --- Top bar (desktop) ---
-              if (!isMobile)
-                Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Spacer(),
-
-                      /// Search bar (desktop)
-                      Container(
-                        width: 500,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                          color: Color(0xFFEFEFEF)
-                            )
-                        ),
-                        child: TextField(
-                          controller: searchNameController,
-                          decoration: InputDecoration(
-                            focusedBorder: const OutlineInputBorder(
-                                borderSide:
-                                    BorderSide.none),
-                            enabledBorder: const OutlineInputBorder(
-                                borderSide:
-                                    BorderSide.none),
-                            labelText: "Search",
-                            suffixIcon: IconButton(
-                              icon: const Icon(Icons.search),
-                              onPressed: searchByName,
-                            ),
-                          ),
-                          onChanged: liveSearchByName,
-                        ),
-                      ),
-
-                      Spacer(),
-
-                      /// Notifications + Account
-                      Row(
+            )
+          : null,
+      appBar: isMobile
+          ? PreferredSize(
+              preferredSize: const Size.fromHeight(80), // 🔹 increased height
+              child: AppBar(
+                backgroundColor: Colors.white,
+                iconTheme: const IconThemeData(color: Colors.black),
+                elevation: 0,
+                title: const Text("CSI Church Dashboard",
+                    style: TextStyle(color: Colors.black)),
+              ),
+            )
+          : null,
+      backgroundColor: Colors.white,
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!isMobile)
+            SizedBox(
+              width: 240,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 20, top: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RichText(
+                      text: const TextSpan(
+                        style: TextStyle(fontSize: 20, color: Colors.black),
                         children: [
-                          const Icon(Icons.notification_add_outlined,
-                              color: Colors.blue),
-                          const SizedBox(width: 20),
-                          GestureDetector(
-                            onTap: () {
-                              showDialog(
-                                context: context,
-                                builder: (ctx) => AlertDialog(
-                                  title: const Text("Account Info"),
-                                  content: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: const [
-                                      Text("Username: Kncadmin"),
-                                      SizedBox(height: 15),
-                                      Text("Role: Admin"),
-                                    ],
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(ctx),
-                                      child: const Text("OK"),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                            child: const Icon(Icons.account_circle_outlined,
-                                color: Colors.blue),
-                          ),
+                          TextSpan(
+                              text: 'C',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          TextSpan(text: 'SI\n'),
+                          TextSpan(
+                              text: 'K',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          TextSpan(text: 'onganthanparai\n'),
+                          TextSpan(
+                              text: 'N',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          TextSpan(text: 'orth\n'),
+                          TextSpan(
+                              text: 'C',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          TextSpan(text: 'huch\n'),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 40),
+                    menuItem("Dashboard", 1, onTap: () {
+                      updatePage(Dashboard(), 1);
+                    }),
+                    menuItem("Church Members", 2, onTap: () {
+                      setState(() {
+                        updatePage(isShowOpen ? ChurchMember() : Members(), 2);
+                      });
+                    }),
+                    menuItem("Official members", 3, onTap: () {
+                      updatePage(OfficialMembersPage(), 3);
+                    }),
+                    menuItem("Announcements", 4, onTap: () {
+                      updatePage(Annonucementlist(), 4);
+                    }),
+                    menuItem("Offerings", 5, onTap: () {
+                      updatePage(OnWaiting(), 5);
+                    }),
+                    menuItem("Pendings", 6, onTap: () {
+                      updatePage(PendingTablePage(), 6);
+                    }),
+                    menuItem("Pastorare churches", 7, onTap: () {
+                      updatePage(OnWaiting(), 7);
+                    }),
+                  ],
                 ),
-
-              /// --- Search bar for mobile ---
-              if (isMobile)
+              ),
+            ),
+          Expanded(
+            child: Column(
+              children: [
+                // 🔹 Updated mobile search TextField
                 Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  padding: EdgeInsets.symmetric(
+                      horizontal: 20, vertical: isMobile ? 15 : 10),
                   child: Container(
+                    width: isMobile ? double.infinity : 500,
+                    height: isMobile ? 50 : 40, // 🔹 increased height for mobile
                     decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                          color: Color(0xFFEFEFEF)
-                            )
-                        ),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFEFEFEF))),
                     child: TextField(
                       controller: searchNameController,
                       decoration: InputDecoration(
+                        contentPadding: EdgeInsets.symmetric(
+                            horizontal: 15, vertical: isMobile ? 15 : 0),
                         focusedBorder: const OutlineInputBorder(
-                            borderSide:
-                                BorderSide.none
-                    ),
+                            borderSide: BorderSide.none),
                         enabledBorder: const OutlineInputBorder(
-                            borderSide:
-                                BorderSide.none),
-                        labelText: "Search.......",
+                            borderSide: BorderSide.none),
+                        labelText: "Search",
                         suffixIcon: IconButton(
                           icon: const Icon(Icons.search),
-                          onPressed: searchByName,
+                          onPressed: () {
+                            liveSearchByFamilyNumber(searchNameController.text);
+                          },
                         ),
                       ),
-                      onChanged: liveSearchByName,
+                      onChanged: liveSearchByFamilyNumber,
                     ),
                   ),
                 ),
 
-              /// Live search dropdown (both mobile + desktop)
-              if (searchResult.isNotEmpty)
-                Container(
-                  width: isMobile ? double.infinity : 400, // 👈 responsive
-                  constraints: const BoxConstraints(maxHeight: 200),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.black26),
-                    color: Colors.white,
-                  ),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: searchResult.length,
-                    itemBuilder: (context, index) {
-                      final item = searchResult[index];
-                      return ListTile(
-                        dense: true,
-                        title: Text(item["value"]),
-                        subtitle: Text(
-                            "Family: ${item["familyId"]}, Field: ${item["field"]}"),
-                        onTap: () {
-                          searchNameController.text = item["value"];
-                          setState(() {
-                            searchResult.clear();
-                          });
-                        },
-                      );
-                    },
-                  ),
-                ),
-
-              /// --- Dynamic Page ---
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage("assets/images/church.png"),
+                if (searchResult.isNotEmpty)
+                  Container(
+                    width: isMobile ? double.infinity : 500,
+                    constraints: const BoxConstraints(maxHeight: 200),
+                    decoration: BoxDecoration(
+                      border: Border.all(width: 1, color: Color(0xFFF3F3F3)),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: searchResult.length,
+                      itemBuilder: (context, index) {
+                        final item = searchResult[index];
+                        return ListTile(
+                          dense: true,
+                          title: Text(item["display"] ?? item["value"] ?? ""),
+                          onTap: () {
+                           updatefromSerachtoPendingScreen(item["familyId"]);
+                            setState(() {
+                              searchResult.clear();
+                              searchNameController.text =
+                                  item["familyId"].toString();
+                            });
+                          },
+                        );
+                      },
                     ),
                   ),
-                  child: Padding(
-                    padding:EdgeInsets.only(top: 20),
-                    child: page,
+                Expanded(
+                  child: Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage("assets/images/church.png"),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 20),
+                      child: page,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
-}
-
+        ],
+      ),
+    );
+  }
 }
 
 
